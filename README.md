@@ -1,58 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Health-Core Clínico (`healthcore-clinico`)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Nodo periférico **Centro Clínico / Consulta** del sistema distribuido **Health-Core**.  
+Desarrollado en **Laravel + Blade**, sin base de datos propia (`SESSION_DRIVER=file`), comunicándose con el **Nodo Central (Core)** mediante `CoreApi`.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Funcionalidades principales
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Autenticación médica:** inicio y cierre de sesión contra `POST /api/auth/medicos/login`, validación de nodo (`GET /api/nodos/me`) y protección de rutas mediante el middleware `MedicoAutenticado`.
+- **Pacientes:** búsqueda por CURP (`GET /api/pacientes?curp=`), registro de nuevos pacientes (`POST /api/pacientes`) y consulta de perfil.
+- **Expedientes y consultas:** historial clínico (`GET /api/pacientes/{id}/expedientes`) y registro de nuevas consultas (`POST /api/expedientes`).
+- **Emisión de recetas digitales:** consulta del catálogo (`GET /api/medicamentos`) destacando sustancias **controladas**, emisión firmada (`POST /api/recetas`) y comprobante con **folio** y **código de verificación de 6 caracteres**.
+- **Recarga de cobertura:** abono de cobertura (`POST /api/pacientes/{id}/recargas`) con `Idempotency-Key` único por formulario para evitar cobros duplicados por doble clic.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Instalación local
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Requisitos
+- PHP 8.4+
+- Composer 2+
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+### Pasos
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <url-del-repositorio> healthcore-clinico
+cd healthcore-clinico
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+> Si deseas probar las pantallas sin tener el Nodo Central en línea, activa `CORE_MOCK=true` en tu `.env`.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Variables de entorno
 
-## Code of Conduct
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `APP_KEY` | Llave de cifrado de Laravel (`php artisan key:generate`) | `base64:...` |
+| `SESSION_DRIVER` | Driver de sesión (sin BD local) | `file` |
+| `CACHE_STORE` | Almacén de caché sin BD | `file` |
+| `CORE_URL` | URL base de la API del Nodo Central (`/api`) | `https://healthcore-core.onrender.com/api` |
+| `CORE_API_KEY` | API Key de tipo `clinico` asignada al nodo | `hc_clinico_...` |
+| `CORE_TIMEOUT` | Tiempo máximo de espera (segundos) hacia el núcleo | `10` |
+| `CORE_MOCK` | Habilita respuestas simuladas del contrato (`true`/`false`) | `false` |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Despliegue en Render
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+El repositorio incluye [Dockerfile](Dockerfile) y [render.yaml](render.yaml) listos para desplegar en **Render** sin necesidad de instalar Docker localmente:
 
-## License
+1. Sube este repositorio a GitHub.
+2. En Render, crea un nuevo **Blueprint** (o **Web Service** con runtime **Docker**) apuntando al repositorio.
+3. Configura en Render las variables secretas:
+   - `APP_KEY` (generada con `php artisan key:generate --show`)
+   - `CORE_URL` (URL del núcleo desplegado + `/api`)
+   - `CORE_API_KEY` (API Key de tipo `clinico` generada en el núcleo)
+4. Render construirá la imagen y verificará la salud del servicio en `/up`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Capturas de pantalla
+
+> Agrega aquí las capturas finales del flujo antes de la entrega:
+> - Login de médico
+> - Búsqueda y perfil de paciente
+> - Nueva consulta médica
+> - Emisión de receta (folio y código de verificación)
+> - Recarga de cobertura

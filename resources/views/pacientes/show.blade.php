@@ -28,6 +28,12 @@
             <a href="{{ route('expedientes.create', $paciente['id']) }}" class="btn btn-primary">
                 + Nueva consulta
             </a>
+            <a href="{{ route('recetas.create', $paciente['id']) }}" class="btn btn-outline-primary">
+                + Emitir receta
+            </a>
+            <a href="{{ route('recargas.create', $paciente['id']) }}" class="btn btn-outline-success">
+                + Recargar cobertura
+            </a>
         </div>
     </div>
 </div>
@@ -57,10 +63,15 @@
                             <strong>Motivo:</strong> {{ $exp['motivo'] ?? '—' }}
                         </p>
                         @if(!empty($exp['notas']))
-                            <p class="mb-0 small text-muted">
+                            <p class="mb-2 small text-muted">
                                 <strong>Notas:</strong> {{ $exp['notas'] }}
                             </p>
                         @endif
+                        <div>
+                            <a href="{{ route('recetas.create', ['id' => $paciente['id'], 'expediente_id' => $exp['id'] ?? null]) }}" class="btn btn-sm btn-outline-primary">
+                                Emitir receta para esta consulta
+                            </a>
+                        </div>
                     </div>
                 @endforeach
             </div>

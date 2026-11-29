@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ExpedienteController;
 use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\RecargaController;
+use App\Http\Controllers\RecetaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -28,4 +30,11 @@ Route::middleware('medico')->group(function () {
 
     Route::get('/pacientes/{id}/expedientes/crear', [ExpedienteController::class, 'create'])->name('expedientes.create');
     Route::post('/pacientes/{id}/expedientes', [ExpedienteController::class, 'store'])->name('expedientes.store');
+
+    Route::get('/pacientes/{id}/recetas/crear', [RecetaController::class, 'create'])->name('recetas.create');
+    Route::post('/pacientes/{id}/recetas', [RecetaController::class, 'store'])->name('recetas.store');
+    Route::get('/pacientes/{id}/recetas/emitida', [RecetaController::class, 'emitida'])->name('recetas.emitida');
+
+    Route::get('/pacientes/{id}/recargas/crear', [RecargaController::class, 'create'])->name('recargas.create');
+    Route::post('/pacientes/{id}/recargas', [RecargaController::class, 'store'])->name('recargas.store');
 });

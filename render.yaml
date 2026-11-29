@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: healthcore-clinico
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: "Health-Core Clínico"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: SESSION_DRIVER
+        value: file
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: CORE_URL
+        sync: false
+      - key: CORE_API_KEY
+        sync: false
+      - key: CORE_TIMEOUT
+        value: "10"
+      - key: CORE_MOCK
+        value: "false"
