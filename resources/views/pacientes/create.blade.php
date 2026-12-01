@@ -49,6 +49,20 @@
                         @enderror
                     </div>
 
+                    <div class="mb-3">
+                        <label for="fecha_nacimiento" class="form-label">Fecha de nacimiento</label>
+                        <input
+                            type="date"
+                            class="form-control @error('fecha_nacimiento') is-invalid @enderror"
+                            id="fecha_nacimiento"
+                            name="fecha_nacimiento"
+                            value="{{ old('fecha_nacimiento') }}"
+                        >
+                        @error('fecha_nacimiento')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <div class="mb-4">
                         <label for="cobertura" class="form-label">Cobertura inicial (MXN, opcional)</label>
                         <input

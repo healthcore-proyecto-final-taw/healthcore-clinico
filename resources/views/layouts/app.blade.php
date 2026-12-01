@@ -18,7 +18,7 @@
                     <a href="{{ route('panel') }}" class="nav-link text-white px-2">Panel</a>
                     <a href="{{ route('pacientes.index') }}" class="nav-link text-white px-2">Pacientes</a>
                     <span class="opacity-75">
-                        {{ session('medico_data.nombre', session('medico_data.correo', 'Médico')) }}
+                        {{ session('medico_data.nombre', session('medico_data.email', session('medico_data.correo', 'Médico'))) }}
                         @if(session('nodo_data.nombre'))
                             · {{ session('nodo_data.nombre') }}
                         @endif

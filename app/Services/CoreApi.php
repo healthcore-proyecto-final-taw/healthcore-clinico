@@ -112,7 +112,9 @@ class CoreApi
         }
 
         $status = $response->status();
-        $coreMessage = is_string($data['message'] ?? null) ? $data['message'] : null;
+        $coreMessage = is_string($data['message'] ?? null)
+            ? $data['message']
+            : (is_string($data['error'] ?? null) ? $data['error'] : null);
 
         if ($status === 401) {
             session()->forget(['medico_token', 'medico_data', 'nodo_data']);
@@ -184,7 +186,8 @@ class CoreApi
         }
 
         if ($method === 'POST' && $path === '/auth/medicos/login') {
-            if (($payload['correo'] ?? '') === '' || ($payload['password'] ?? '') === '') {
+            $email = $payload['email'] ?? $payload['correo'] ?? '';
+            if ($email === '' || ($payload['password'] ?? '') === '') {
                 throw new CoreApiException('Correo y contraseña obligatorios.', 422, [
                     'correo' => ['Ingresa tu correo electrónico.'],
                 ]);
@@ -195,7 +198,7 @@ class CoreApi
                 'medico' => [
                     'id' => 1,
                     'nombre' => 'Dra. Sofía Mendoza',
-                    'correo' => $payload['correo'],
+                    'email' => $email,
                     'cedula' => 'MED-849201',
                 ],
             ];

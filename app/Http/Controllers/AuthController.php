@@ -31,7 +31,10 @@ class AuthController extends Controller
         ]);
 
         try {
-            $response = $coreApi->post('/auth/medicos/login', $credentials);
+            $response = $coreApi->post('/auth/medicos/login', [
+                'email' => $credentials['correo'],
+                'password' => $credentials['password'],
+            ]);
         } catch (CoreApiException $e) {
             $redirect = back()
                 ->withInput($request->only('correo'))

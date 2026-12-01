@@ -12,7 +12,7 @@
                         Bienvenido, {{ session('medico_data.nombre', 'Médico') }}
                     </h1>
                     <p class="text-muted mb-0">
-                        {{ session('medico_data.correo') }}
+                        {{ session('medico_data.email', session('medico_data.correo')) }}
                         @if(session('medico_data.cedula'))
                             · Cédula: <code>{{ session('medico_data.cedula') }}</code>
                         @endif

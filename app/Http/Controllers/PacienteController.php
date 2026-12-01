@@ -56,12 +56,14 @@ class PacienteController extends Controller
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:255'],
             'curp' => ['required', 'string', 'min:10', 'max:18'],
+            'fecha_nacimiento' => ['nullable', 'date'],
             'cobertura' => ['nullable', 'numeric', 'min:0'],
         ], [
             'nombre.required' => 'El nombre completo del paciente es obligatorio.',
             'curp.required' => 'El CURP es obligatorio.',
             'curp.min' => 'El CURP debe tener al menos 10 caracteres.',
             'curp.max' => 'El CURP no puede exceder 18 caracteres.',
+            'fecha_nacimiento.date' => 'La fecha de nacimiento no es válida.',
             'cobertura.numeric' => 'La cobertura debe ser un monto numérico.',
             'cobertura.min' => 'La cobertura no puede ser negativa.',
         ]);
@@ -70,6 +72,10 @@ class PacienteController extends Controller
             'nombre' => trim($validated['nombre']),
             'curp' => strtoupper(trim($validated['curp'])),
         ];
+
+        if (! empty($validated['fecha_nacimiento'])) {
+            $payload['fecha_nacimiento'] = $validated['fecha_nacimiento'];
+        }
 
         if (isset($validated['cobertura']) && $validated['cobertura'] !== '') {
             $payload['cobertura'] = (float) $validated['cobertura'];
